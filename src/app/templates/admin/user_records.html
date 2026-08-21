@@ -1,0 +1,507 @@
+{% extends 'base.html' %}
+{% block title %}{{ user.username }}'s Records | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Dashboard Header -->
+  <div class="dashboard-header mb-5">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="dashboard-title mb-2">{{ user.username }}'s Emotion Records</h1>
+        <p class="text-muted mb-0">Daily emotion tracking and analytics for {{ user.username }}</p>
+      </div>
+      <div class="dashboard-actions">
+        <span class="badge bg-light text-dark px-3 py-2">
+          <i class="fas fa-calendar-alt me-1"></i>{{ summary|length }} Days Tracked
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back Navigation -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-light rounded-pill px-4 py-3">
+          <li class="breadcrumb-item">
+            <a href="{{ url_for('admin.user_list') }}" class="text-decoration-none">
+              <i class="fas fa-users me-1"></i>Users
+            </a>
+          </li>
+          <li class="breadcrumb-item active">{{ user.username }}'s Records</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Enhanced Summary Cards -->
+  {% set total_emotions = summary|sum(attribute='counts.Angry') + summary|sum(attribute='counts.Calm') + summary|sum(attribute='counts.Happy') + summary|sum(attribute='counts.Sad') %}
+  {% set angry_total = summary|sum(attribute='counts.Angry') %}
+  {% set calm_total = summary|sum(attribute='counts.Calm') %}
+  {% set happy_total = summary|sum(attribute='counts.Happy') %}
+  {% set sad_total = summary|sum(attribute='counts.Sad') %}
+  
+  <div class="row mb-5">
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100 emotion-angry">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-danger bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-angry text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Angry Emotions</h6>
+              <h2 class="mb-0 fw-bold text-danger">{{ angry_total }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-danger" style="width: {% if total_emotions > 0 %}{{ (angry_total / total_emotions * 100)|round }}{% else %}0{% endif %}%"></div>
+          </div>
+          <small class="text-muted mt-2 d-block">
+            {% if total_emotions > 0 %}{{ (angry_total / total_emotions * 100)|round }}%{% else %}0%{% endif %} of total emotions
+          </small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100 emotion-calm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-info bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-leaf text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Calm Emotions</h6>
+              <h2 class="mb-0 fw-bold text-info">{{ calm_total }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-info" style="width: {% if total_emotions > 0 %}{{ (calm_total / total_emotions * 100)|round }}{% else %}0{% endif %}%"></div>
+          </div>
+          <small class="text-muted mt-2 d-block">
+            {% if total_emotions > 0 %}{{ (calm_total / total_emotions * 100)|round }}%{% else %}0%{% endif %} of total emotions
+          </small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100 emotion-happy">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-success bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-smile text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Happy Emotions</h6>
+              <h2 class="mb-0 fw-bold text-success">{{ happy_total }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-success" style="width: {% if total_emotions > 0 %}{{ (happy_total / total_emotions * 100)|round }}{% else %}0{% endif %}%"></div>
+          </div>
+          <small class="text-muted mt-2 d-block">
+            {% if total_emotions > 0 %}{{ (happy_total / total_emotions * 100)|round }}%{% else %}0%{% endif %} of total emotions
+          </small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100 emotion-sad">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-warning bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-sad-tear text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Sad Emotions</h6>
+              <h2 class="mb-0 fw-bold text-warning">{{ sad_total }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-warning" style="width: {% if total_emotions > 0 %}{{ (sad_total / total_emotions * 100)|round }}{% else %}0{% endif %}%"></div>
+          </div>
+          <small class="text-muted mt-2 d-block">
+            {% if total_emotions > 0 %}{{ (sad_total / total_emotions * 100)|round }}%{% else %}0%{% endif %} of total emotions
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Profile Card -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="avatar-circle bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center me-4" style="width: 80px; height: 80px; font-size: 2rem;">
+              {{ user.username[0]|upper }}
+            </div>
+            <div class="flex-grow-1">
+              <h3 class="mb-2 fw-bold">{{ user.username }}</h3>
+              <p class="text-muted mb-2">
+                <i class="fas fa-envelope me-2"></i>{{ user.email }}
+              </p>
+              <div class="d-flex gap-3">
+                <span class="badge {% if user.role == 'moderator' %}bg-warning{% else %}bg-secondary{% endif %} px-3 py-2">
+                  <i class="fas fa-user-tag me-1"></i>{{ user.role|title }}
+                </span>
+                <span class="badge {% if user.is_active %}bg-success{% else %}bg-secondary{% endif %} px-3 py-2">
+                  <i class="fas {% if user.is_active %}fa-check-circle{% else %}fa-times-circle{% endif %} me-1"></i>
+                  {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+                <span class="badge bg-info px-3 py-2">
+                  <i class="fas fa-chart-line me-1"></i>{{ total_emotions }} Total Records
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Records Table -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-calendar-day text-primary me-2"></i>
+              <h4 class="mb-0">Daily Emotion Summary</h4>
+            </div>
+            <span class="badge bg-light text-muted">{{ summary|length }} days recorded</span>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 modern-table">
+              <thead class="table-light">
+                <tr>
+                  <th class="border-0 py-4 px-4">
+                    <i class="fas fa-calendar me-2 text-muted"></i>Date
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-angry me-2 text-danger"></i>Angry
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-leaf me-2 text-info"></i>Calm
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-smile me-2 text-success"></i>Happy
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-sad-tear me-2 text-warning"></i>Sad
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-chart-bar me-2 text-muted"></i>Daily Total
+                  </th>
+                  <th class="border-0 py-4 text-center">
+                    <i class="fas fa-eye me-2 text-muted"></i>Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if summary %}
+                  {% for item in summary %}
+                  {% set daily_total = item.counts['Angry'] + item.counts['Calm'] + item.counts['Happy'] + item.counts['Sad'] %}
+                  <tr class="activity-row">
+                    <td class="py-4 px-4">
+                      <div class="d-flex align-items-center">
+                        <div class="date-badge bg-light rounded-3 p-3 me-3 text-center" style="min-width: 70px;">
+                          <div class="fw-bold text-primary">{{ item.day.strftime('%d') }}</div>
+                          <small class="text-muted">{{ item.day.strftime('%b') }}</small>
+                        </div>
+                        <div>
+                          <span class="fw-semibold d-block">{{ item.day.strftime('%A') }}</span>
+                          <small class="text-muted">{{ item.day.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4">
+                      <div class="d-flex align-items-center">
+                        <span class="badge bg-danger rounded-pill me-2 px-3 py-2">
+                          {{ item.counts['Angry'] }}
+                        </span>
+                        {% if daily_total > 0 %}
+                          <div class="progress flex-grow-1" style="height: 6px; max-width: 60px;">
+                            <div class="progress-bar bg-danger" style="width: {{ (item.counts['Angry'] / daily_total * 100)|round }}%"></div>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td class="py-4">
+                      <div class="d-flex align-items-center">
+                        <span class="badge bg-info rounded-pill me-2 px-3 py-2">
+                          {{ item.counts['Calm'] }}
+                        </span>
+                        {% if daily_total > 0 %}
+                          <div class="progress flex-grow-1" style="height: 6px; max-width: 60px;">
+                            <div class="progress-bar bg-info" style="width: {{ (item.counts['Calm'] / daily_total * 100)|round }}%"></div>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td class="py-4">
+                      <div class="d-flex align-items-center">
+                        <span class="badge bg-success rounded-pill me-2 px-3 py-2">
+                          {{ item.counts['Happy'] }}
+                        </span>
+                        {% if daily_total > 0 %}
+                          <div class="progress flex-grow-1" style="height: 6px; max-width: 60px;">
+                            <div class="progress-bar bg-success" style="width: {{ (item.counts['Happy'] / daily_total * 100)|round }}%"></div>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td class="py-4">
+                      <div class="d-flex align-items-center">
+                        <span class="badge bg-warning rounded-pill me-2 px-3 py-2">
+                          {{ item.counts['Sad'] }}
+                        </span>
+                        {% if daily_total > 0 %}
+                          <div class="progress flex-grow-1" style="height: 6px; max-width: 60px;">
+                            <div class="progress-bar bg-warning" style="width: {{ (item.counts['Sad'] / daily_total * 100)|round }}%"></div>
+                          </div>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td class="py-4">
+                      <span class="badge bg-primary bg-gradient px-3 py-2 rounded-pill">
+                        <i class="fas fa-chart-line me-1"></i>{{ daily_total }}
+                      </span>
+                    </td>
+                    <td class="py-4 text-center">
+                      <a href="{{ url_for('admin.user_records_detail',
+                                          user_id=user.id,
+                                          date=item.day.strftime('%Y-%m-%d')) }}"
+                         class="btn btn-outline-primary btn-sm action-btn"
+                         title="View detailed records for {{ item.day.strftime('%Y-%m-%d') }}">
+                        <i class="fas fa-eye me-1"></i>View Details
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="7" class="text-center py-5">
+                      <div class="text-muted">
+                        <i class="fas fa-chart-line fa-4x mb-3 text-light"></i>
+                        <h5 class="text-muted">No Emotion Records Found</h5>
+                        <p>{{ user.username }} hasn't recorded any emotions yet.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Button -->
+  <div class="row mt-4">
+    <div class="col-12 text-center">
+      <a href="{{ url_for('admin.user_list') }}" class="btn btn-secondary btn-lg px-5 py-3">
+        <i class="fas fa-arrow-left me-2"></i>Back to User Management
+      </a>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+  
+  <style>
+    .dashboard-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      padding: 2rem;
+      color: white;
+      margin: -1rem -1rem 2rem -1rem;
+    }
+    
+    .dashboard-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-card {
+      transition: all 0.3s ease;
+      border-radius: 15px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .modern-table {
+      font-size: 0.95rem;
+    }
+    
+    .activity-row {
+      transition: all 0.2s ease;
+    }
+    
+    .activity-row:hover {
+      background-color: #f8f9ff !important;
+      transform: translateX(5px);
+    }
+    
+    .avatar-circle {
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    
+    .action-btn {
+      padding: 0.5rem 1rem;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .card {
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    
+    .card-header {
+      border-bottom: 1px solid #f1f3f4;
+    }
+    
+    .progress {
+      border-radius: 10px;
+      background-color: rgba(0,0,0,0.05);
+    }
+    
+    .progress-bar {
+      border-radius: 10px;
+    }
+    
+    .date-badge {
+      border: 2px solid #e9ecef;
+    }
+    
+    .badge {
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    
+    .breadcrumb {
+      background: linear-gradient(45deg, #f8f9fa, #e9ecef) !important;
+      border: 1px solid #e9ecef;
+    }
+    
+    .breadcrumb-item + .breadcrumb-item::before {
+      content: "›";
+      font-weight: bold;
+      color: #6c757d;
+    }
+    
+    /* Emotion-specific hover effects */
+    .emotion-angry:hover {
+      border-left: 5px solid #dc3545;
+    }
+    
+    .emotion-calm:hover {
+      border-left: 5px solid #17a2b8;
+    }
+    
+    .emotion-happy:hover {
+      border-left: 5px solid #28a745;
+    }
+    
+    .emotion-sad:hover {
+      border-left: 5px solid #ffc107;
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard-header {
+        margin: -0.5rem -0.5rem 1rem -0.5rem;
+        padding: 1.5rem;
+      }
+      
+      .dashboard-title {
+        font-size: 2rem;
+      }
+      
+      .stat-card {
+        margin-bottom: 1rem;
+      }
+      
+      .table-responsive {
+        font-size: 0.875rem;
+      }
+      
+      .card-body {
+        padding: 1rem;
+      }
+      
+      .date-badge {
+        min-width: 50px !important;
+      }
+      
+      .progress {
+        display: none;
+      }
+    }
+    
+    /* Custom animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .stat-card {
+      animation: fadeInUp 0.6s ease;
+    }
+    
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+    
+    .activity-row {
+      animation: fadeInUp 0.4s ease;
+    }
+    
+    /* Pulse effect for high emotion counts */
+    .badge:hover {
+      animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+  </style>
+{% endblock %}

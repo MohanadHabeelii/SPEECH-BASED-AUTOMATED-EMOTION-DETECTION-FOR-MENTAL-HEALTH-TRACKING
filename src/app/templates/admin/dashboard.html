@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Dashboard Header -->
+  <div class="dashboard-header mb-5">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="dashboard-title mb-2">Admin Dashboard</h1>
+        <p class="text-muted mb-0">Monitor EmotionApp analytics, bookings and treatment outcomes</p>
+      </div>
+      <div class="dashboard-actions">
+        <span class="badge bg-success px-3 py-2">
+          <i class="fas fa-circle me-1"></i>System Online
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUMMARY CARDS ────────────────────────────────────────────────────── -->
+  <div class="row mb-5">
+    <!-- total users -------------------------------------------------------->
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-primary bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-users text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Total Users</h6>
+              <h2 class="mb-0 fw-bold">{{ total_users }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- total predictions -------------------------------------------------->
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-success bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-chart-line text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Total Predictions</h6>
+              <h2 class="mb-0 fw-bold">{{ total_predictions }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- most frequent emotion --------------------------------------------->
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-info bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-heart text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Top Emotion</h6>
+              {% if most_frequent %}
+                <h5 class="mb-0 fw-bold">{{ most_frequent[0] }}</h5>
+                <small class="text-muted">({{ most_frequent[1] }}×)</small>
+              {% else %}
+                <h5 class="mb-0 fw-bold">N/A</h5>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- activity today ----------------------------------------------------->
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-warning bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-clock text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Detections Today</h6>
+              <h2 class="mb-0 fw-bold">{{ recent_logs|length }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EMOTION TRENDS (BEFORE vs AFTER) ────────────────────────────────── -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-chart-pie text-primary me-2"></i>
+            <h4 class="mb-0">Emotion Trends &nbsp;
+              <span class="badge bg-primary">Before</span> /
+              <span class="badge bg-success">After&nbsp;Treatment</span>
+            </h4>
+          </div>
+        </div>
+
+        <!-- BEFORE row -->
+        <div class="card-body p-4">
+          <h5 class="fw-semibold mb-3"><span class="badge bg-primary me-2">Before</span>Treatment</h5>
+          <div class="row">
+            <div class="col-lg-4 mb-4">
+              <div class="chart-container p-3 text-center">
+                <h6 class="mb-2 fw-semibold">Today</h6>
+                <canvas id="preTodayChart" width="240" height="240"></canvas>
+              </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+              <div class="chart-container p-3 text-center">
+                <h6 class="mb-2 fw-semibold">This&nbsp;Month</h6>
+                <canvas id="preMonthChart" width="240" height="240"></canvas>
+              </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+              <div class="chart-container p-3 text-center">
+                <h6 class="mb-2 fw-semibold">This&nbsp;Year</h6>
+                <canvas id="preYearChart" width="240" height="240"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- AFTER row -->
+          <h5 class="fw-semibold mb-3 mt-4"><span class="badge bg-success me-2">After</span>Treatment</h5>
+          <div class="row">
+            <div class="col-lg-4 mb-4">
+              <div class="chart-container p-3 text-center">
+                <h6 class="mb-2 fw-semibold">Today</h6>
+                <canvas id="postTodayChart" width="240" height="240"></canvas>
+              </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+              <div class="chart-container p-3 text-center">
+                <h6 class="mb-2 fw-semibold">This&nbsp;Month</h6>
+                <canvas id="postMonthChart" width="240" height="240"></canvas>
+              </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+              <div class="chart-container p-3 text-center">
+                <h6 class="mb-2 fw-semibold">This&nbsp;Year</h6>
+                <canvas id="postYearChart" width="240" height="240"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>  <!-- /card -->
+    </div>
+  </div>
+
+  <!-- ── RECENT ACTIVITY TABLE ───────────────────────────────────────────── -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-history text-primary me-2"></i>
+              <h4 class="mb-0">Recent Activity</h4>
+            </div>
+            <span class="badge bg-light text-muted">{{ recent_logs|length }} entries</span>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 modern-table">
+              <thead class="table-light">
+                <tr>
+                  <th class="border-0 py-3 px-4"><i class="fas fa-user me-2 text-muted"></i>User</th>
+                  <th class="border-0 py-3"><i class="fas fa-smile me-2 text-muted"></i>Emotion</th>
+                  <th class="border-0 py-3"><i class="fas fa-clock me-2 text-muted"></i>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in recent_logs %}
+                  <tr class="activity-row">
+                    <td class="py-3 px-4">
+                      <div class="d-flex align-items-center">
+                        <div class="avatar-circle bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                             style="width:35px;height:35px;font-size:14px;">
+                          {{ log.user.username[0]|upper }}
+                        </div>
+                        <span class="fw-medium">{{ log.user.username }}</span>
+                      </div>
+                    </td>
+                    <td class="py-3">
+                      <span class="emotion-badge badge bg-light text-dark px-3 py-2 rounded-pill">
+                        {{ log.emotion }}
+                      </span>
+                    </td>
+                    <td class="py-3">
+                      <span class="text-muted">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+
+  <script>
+    /* -------- data from Flask -------- */
+    const labels = {{ chart_labels | tojson }};
+
+    /* before-treatment */
+    const preTodayData  = {{ chart_data_pre['today']  | tojson }};
+    const preMonthData  = {{ chart_data_pre['month']  | tojson }};
+    const preYearData   = {{ chart_data_pre['year']   | tojson }};
+
+    /* after-treatment */
+    const postTodayData = {{ chart_data_post['today'] | tojson }};
+    const postMonthData = {{ chart_data_post['month'] | tojson }};
+    const postYearData  = {{ chart_data_post['year']  | tojson }};
+
+    /* ---- palette (10 pastel colours) ---- */
+    const colors = [
+      '#4F46E5', '#059669', '#DC2626', '#D97706',
+      '#7C3AED', '#DB2777', '#0891B2', '#65A30D',
+      '#EA580C', '#F59E0B'
+    ];
+
+    /* neutral colour when there's no data */
+    const noDataColour = '#e9ecef';
+
+    const opts = {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { usePointStyle: true, padding: 15, font: { size: 12 } }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(0,0,0,0.85)',
+          titleColor: '#fff',
+          bodyColor: '#fff',
+          cornerRadius: 6
+        }
+      },
+      elements: { arc: { borderWidth: 2, borderColor: '#fff' } }
+    };
+
+    /* ---------- render helper ----------- */
+    function renderPie(ctxID, dataArr) {
+      const ctx = document.getElementById(ctxID);
+      if (!ctx) return;
+
+      /* show a single grey slice when all counts are 0 ------------------- */
+      const isEmpty = dataArr.every(v => v === 0);
+      const dataSet = isEmpty ? [1] : dataArr;
+      const bg      = isEmpty ? [noDataColour] : colors;
+      const lbls    = isEmpty ? ['No data']    : labels;
+
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: lbls,
+          datasets: [{
+            data: dataSet,
+            backgroundColor: bg,
+            hoverBackgroundColor: bg.map(c => c + 'CC')
+          }]
+        },
+        options: opts
+      });
+    }
+
+    /* ---- BEFORE ---- */
+    renderPie('preTodayChart',  preTodayData);
+    renderPie('preMonthChart',  preMonthData);
+    renderPie('preYearChart',   preYearData);
+
+    /* ---- AFTER ---- */
+    renderPie('postTodayChart', postTodayData);
+    renderPie('postMonthChart', postMonthData);
+    renderPie('postYearChart',  postYearData);
+  </script>
+
+  <style>
+    .dashboard-header      { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+                              border-radius:15px;padding:2rem;color:#fff;
+                              margin:-1rem -1rem 2rem -1rem; }
+    .dashboard-title       { font-size:2.5rem;font-weight:700; }
+    .stat-card             { transition:.3s;border-radius:15px;overflow:hidden; }
+    .stat-card:hover       { transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.1)!important; }
+    .stat-icon             { width:60px;height:60px;font-size:1.5rem;display:flex;
+                              align-items:center;justify-content:center; }
+    .chart-container       { background:linear-gradient(145deg,#f8f9ff 0%,#ffffff 100%);
+                              border-radius:15px;transition:.3s; }
+    .chart-container:hover { box-shadow:0 8px 25px rgba(0,0,0,.08);transform:translateY(-2px); }
+    .activity-row          { transition:.2s; }
+    .activity-row:hover    { background-color:#f8f9ff!important;transform:translateX(5px); }
+    .avatar-circle         { font-weight:600;letter-spacing:1px; }
+    .emotion-badge         { font-weight:500;letter-spacing:.5px;border:1px solid #e9ecef; }
+    .card                  { border-radius:15px;overflow:hidden; }
+    .card-header           { border-bottom:1px solid #f1f3f4; }
+    @media (max-width:768px){
+      .dashboard-header{margin:-.5rem -.5rem 1rem -.5rem;padding:1.5rem;}
+      .dashboard-title{font-size:2rem;}
+      .chart-container{margin-bottom:2rem;}
+    }
+  </style>
+{% endblock %}

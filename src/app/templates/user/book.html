@@ -1,0 +1,48 @@
+{# templates/user/book.html #}
+{% extends "base.html" %}
+{% block title %}Book Appointment | EmotionApp{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-md-8">
+    <div class="card shadow-lg rounded-4 border-0">
+      <div class="card-header bg-primary text-white py-4 rounded-top-4">
+        <h3 class="mb-0">
+          <i class="fas fa-calendar-plus me-2"></i>Book an Appointment
+        </h3>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('user.book') }}">
+          {{ form.hidden_tag() }}
+
+          <!-- booking date -->
+          <div class="mb-4">
+            {{ form.date.label(class="form-label fw-semibold") }}
+            {{ form.date(class="form-control form-control-lg") }}
+            {% for e in form.date.errors %}
+              <small class="text-danger">{{ e }}</small>
+            {% endfor %}
+          </div>
+
+          <!-- booking time -->
+          <div class="mb-4">
+            {{ form.time.label(class="form-label fw-semibold") }}
+            {{ form.time(class="form-control form-control-lg") }}
+            {% for e in form.time.errors %}
+              <small class="text-danger">{{ e }}</small>
+            {% endfor %}
+            <div class="form-text">
+              Slots available every 30 min between <strong>08:00</strong> and
+              <strong>22:00</strong>.
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg w-100">
+            <i class="fas fa-save me-2"></i>{{ form.submit.label.text }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container-fluid">
+    <!-- Brand -------------------------------------------------------------->
+    <a class="navbar-brand" href="{{ url_for('user.home') }}">
+      EmotionApp
+    </a>
+
+    <!-- Mobile toggle ------------------------------------------------------>
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false"
+            aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Links -------------------------------------------------------------->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+
+        {# ───────────────────────────────────────────────────────────────── #}
+        {#  AUTHENTICATED USERS                                             #}
+        {# ───────────────────────────────────────────────────────────────── #}
+        {% if current_user.is_authenticated %}
+
+          {# ── ADMIN ──────────────────────────────────────────────────── #}
+          {% if current_user.role == 'admin' %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.user_list') }}">Users</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.export_csv') }}">Export</a>
+            </li>
+
+          {# ── DOCTOR ─────────────────────────────────────────────────── #}
+          {% elif current_user.role == 'doctor' %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('doctor.dashboard') }}">Today's Bookings</a>
+            </li>
+
+          {# ── REGULAR PATIENT USER ───────────────────────────────────── #}
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user.home') }}">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user.book') }}">Book&nbsp;Session</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user.history') }}">History</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('user.profile') }}">Profile</a>
+            </li>
+          {% endif %}
+
+          <!-- universal Logout -->
+          <li class="nav-item">
+            <a class="nav-link text-danger" href="{{ url_for('auth.logout') }}">Logout</a>
+          </li>
+
+        {# ───────────────────────────────────────────────────────────────── #}
+        {#  GUEST VISITORS                                                  #}
+        {# ───────────────────────────────────────────────────────────────── #}
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.register') }}">Register</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

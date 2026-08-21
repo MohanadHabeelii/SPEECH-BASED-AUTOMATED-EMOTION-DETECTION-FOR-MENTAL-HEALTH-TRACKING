@@ -1,0 +1,741 @@
+{# templates/user/history_detail.html #}
+{% extends 'base.html' %}
+{% block title %}Details | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Hero Header -->
+  <div class="hero-header mb-5">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="hero-title mb-3">Daily Emotion Details</h1>
+          <p class="hero-subtitle mb-3">
+            Detailed breakdown of your emotional journey throughout the day
+          </p>
+          <div class="date-badge">
+            <i class="fas fa-calendar-day me-2"></i>
+            <span id="selectedDate">{{ logs[0].timestamp.strftime('%B %d, %Y') if logs else 'No Date' }}</span>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="day-stats-container">
+            <div class="total-analyses">
+              <div class="stat-number">{{ logs|length }}</div>
+              <div class="stat-label">Analyses</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if logs %}
+    <!-- Emotion Summary Cards -->
+    <div class="row mb-5">
+      {% set emotion_counts = {} %}
+      {% for log in logs %}
+        {% if log.emotion in emotion_counts %}
+          {% set _ = emotion_counts.update({log.emotion: emotion_counts[log.emotion] + 1}) %}
+        {% else %}
+          {% set _ = emotion_counts.update({log.emotion: 1}) %}
+        {% endif %}
+      {% endfor %}
+
+      {% for emotion, count in emotion_counts.items() %}
+        <div class="col-lg-3 col-md-6 mb-3">
+          <div class="emotion-summary-card emotion-{{ emotion.lower() }}">
+            <div class="card-header">
+              <div class="emotion-icon">
+                <i class="fas fa-{% if emotion == 'Happy' %}smile{% elif emotion == 'Calm' %}leaf{% elif emotion == 'Angry' %}angry{% else %}sad-tear{% endif %}"></i>
+              </div>
+              <div class="emotion-info">
+                <div class="emotion-name">{{ emotion }}</div>
+                <div class="emotion-count">{{ count }} times</div>
+              </div>
+            </div>
+            <div class="emotion-percentage">
+              {{ ((count / logs|length * 100)|round(1)) }}% of day
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section mb-5">
+      <div class="section-header mb-4">
+        <h2 class="section-title">
+          <i class="fas fa-clock text-primary me-2"></i>
+          Timeline Analysis
+        </h2>
+        <p class="section-subtitle">Chronological view of your emotional states</p>
+      </div>
+
+      <div class="timeline-container">
+        <div class="timeline-wrapper">
+          {% for log in logs %}
+            <div class="timeline-item emotion-{{ log.emotion.lower() }}">
+              <div class="timeline-marker">
+                <div class="marker-dot"></div>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-card">
+                  <div class="card-header-timeline">
+                    <div class="emotion-badge emotion-{{ log.emotion.lower() }}">
+                      <i class="fas fa-{% if log.emotion == 'Happy' %}smile{% elif log.emotion == 'Calm' %}leaf{% elif log.emotion == 'Angry' %}angry{% else %}sad-tear{% endif %} me-2"></i>
+                      {{ log.emotion }}
+                    </div>
+                    <div class="timestamp">
+                      <time class="timestamp-text"
+                            datetime="{{ log.timestamp.strftime('%Y-%m-%dT%H:%M:%S') }}Z">
+                        <!-- will be filled by JS -->
+                      </time>
+                    </div>
+                  </div>
+                  <div class="confidence-section">
+                    <div class="confidence-label">Confidence Level</div>
+                    <div class="confidence-bar">
+                      <div class="confidence-fill emotion-{{ log.emotion.lower() }}" 
+                           style="width: {{ (log.confidence * 100)|round(1) }}%"></div>
+                    </div>
+                    <div class="confidence-value">{{ (log.confidence * 100)|round(1) }}%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Table Section -->
+    <section class="table-section mb-5">
+      <div class="section-header mb-4">
+        <h2 class="section-title">
+          <i class="fas fa-table text-primary me-2"></i>
+          Detailed Records
+        </h2>
+        <p class="section-subtitle">Complete data table for analysis</p>
+      </div>
+
+      <div class="table-container">
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-clock me-2"></i>Time</th>
+                <th><i class="fas fa-heart me-2"></i>Emotion</th>
+                <th><i class="fas fa-chart-bar me-2"></i>Confidence</th>
+                <th><i class="fas fa-info-circle me-2"></i>Analysis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in logs %}
+              <tr class="table-row emotion-row-{{ log.emotion.lower() }}">
+                <td class="time-cell">
+                  <time class="timestamp-detail"
+                        datetime="{{ log.timestamp.strftime('%Y-%m-%dT%H:%M:%S') }}Z">
+                    <!-- will be filled by JS -->
+                  </time>
+                </td>
+                <td>
+                  <div class="emotion-display">
+                    <div class="emotion-icon-small">
+                      <i class="fas fa-{% if log.emotion == 'Happy' %}smile{% elif log.emotion == 'Calm' %}leaf{% elif log.emotion == 'Angry' %}angry{% else %}sad-tear{% endif %}"></i>
+                    </div>
+                    <span class="emotion-name">{{ log.emotion }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="confidence-display">
+                    <div class="confidence-bar-small">
+                      <div class="confidence-fill-small emotion-{{ log.emotion.lower() }}" 
+                           style="width: {{ (log.confidence * 100)|round(1) }}%"></div>
+                    </div>
+                    <span class="confidence-text">{{ (log.confidence * 100)|round(1) }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="analysis-badge">
+                    {% if log.confidence >= 0.8 %}
+                      <span class="badge badge-success">High Confidence</span>
+                    {% elif log.confidence >= 0.6 %}
+                      <span class="badge badge-warning">Medium Confidence</span>
+                    {% else %}
+                      <span class="badge badge-secondary">Low Confidence</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-search"></i>
+      </div>
+      <h3 class="empty-title">No Details Found</h3>
+      <p class="empty-description">There are no emotion records for this date.</p>
+    </div>
+  {% endif %}
+
+  <!-- Action Footer -->
+  <div class="action-footer">
+    <a href="{{ url_for('user.history') }}" class="btn btn-secondary btn-lg">
+      <i class="fas fa-arrow-left me-2"></i>Back to History
+    </a>
+    <a href="{{ url_for('user.home') }}" class="btn btn-primary btn-lg ms-3">
+      <i class="fas fa-home me-2"></i>Home
+    </a>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <!-- load Moment.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Format timestamps for timeline
+      document.querySelectorAll('time.timestamp-text').forEach(el => {
+        const utcIso = el.getAttribute('datetime');
+        const m = moment.utc(utcIso).local();
+        el.textContent = m.format('h:mm A');
+      });
+      
+      // Format timestamps for detailed table
+      document.querySelectorAll('time.timestamp-detail').forEach(el => {
+        const utcIso = el.getAttribute('datetime');
+        const m = moment.utc(utcIso).local();
+        el.textContent = m.format('HH:mm:ss');
+      });
+    });
+  </script>
+  
+  <style>
+    /* Hero Section */
+    .hero-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      color: white;
+      margin: -1rem -1rem 3rem -1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, #fff, #f8f9fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    .date-badge {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 25px;
+      padding: 0.75rem 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .day-stats-container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .total-analyses .stat-number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .total-analyses .stat-label {
+      font-size: 1rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Emotion Summary Cards */
+    .emotion-summary-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+
+    .emotion-summary-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    .emotion-summary-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .emotion-happy::before { background: #28a745; }
+    .emotion-calm::before { background: #17a2b8; }
+    .emotion-angry::before { background: #dc3545; }
+    .emotion-sad::before { background: #ffc107; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      padding: 1.5rem;
+      gap: 1rem;
+    }
+
+    .emotion-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .emotion-happy .emotion-icon { background: #28a745; }
+    .emotion-calm .emotion-icon { background: #17a2b8; }
+    .emotion-angry .emotion-icon { background: #dc3545; }
+    .emotion-sad .emotion-icon { background: #ffc107; }
+
+    .emotion-info .emotion-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .emotion-info .emotion-count {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+
+    .emotion-percentage {
+      padding: 0 1.5rem 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    /* Section Headers */
+    .section-header {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: #6c757d;
+      font-size: 1.1rem;
+    }
+
+    /* Timeline */
+    .timeline-container {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .timeline-wrapper {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline-wrapper::before {
+      content: '';
+      position: absolute;
+      left: 1rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #667eea, #764ba2);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .timeline-marker {
+      position: absolute;
+      left: -2.5rem;
+      top: 0.5rem;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .marker-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: white;
+      border: 3px solid;
+    }
+
+    .emotion-happy .marker-dot { border-color: #28a745; }
+    .emotion-calm .marker-dot { border-color: #17a2b8; }
+    .emotion-angry .marker-dot { border-color: #dc3545; }
+    .emotion-sad .marker-dot { border-color: #ffc107; }
+
+    .timeline-content {
+      margin-left: 1rem;
+    }
+
+    .timeline-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      border-left: 4px solid;
+      transition: all 0.3s ease;
+    }
+
+    .emotion-happy .timeline-card { border-left-color: #28a745; }
+    .emotion-calm .timeline-card { border-left-color: #17a2b8; }
+    .emotion-angry .timeline-card { border-left-color: #dc3545; }
+    .emotion-sad .timeline-card { border-left-color: #ffc107; }
+
+    .timeline-card:hover {
+      transform: translateX(5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .card-header-timeline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem 0.5rem;
+    }
+
+    .emotion-badge {
+      display: flex;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 500;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .emotion-happy.emotion-badge { background: #28a745; }
+    .emotion-calm.emotion-badge { background: #17a2b8; }
+    .emotion-angry.emotion-badge { background: #dc3545; }
+    .emotion-sad.emotion-badge { background: #ffc107; }
+
+    .timestamp {
+      color: #6c757d;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .confidence-section {
+      padding: 0.5rem 1.5rem 1rem;
+    }
+
+    .confidence-label {
+      font-size: 0.8rem;
+      color: #6c757d;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .confidence-bar {
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: all 0.5s ease;
+    }
+
+    .confidence-fill.emotion-happy { background: #28a745; }
+    .confidence-fill.emotion-calm { background: #17a2b8; }
+    .confidence-fill.emotion-angry { background: #dc3545; }
+    .confidence-fill.emotion-sad { background: #ffc107; }
+
+    .confidence-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    /* Modern Table */
+    .table-container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .modern-table {
+      width: 100%;
+      margin: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .modern-table thead th {
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      color: #495057;
+      font-weight: 600;
+      padding: 1.2rem 1rem;
+      text-align: left;
+      border: none;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modern-table tbody .table-row {
+      transition: all 0.3s ease;
+      border-bottom: 1px solid #f8f9fa;
+    }
+
+    .modern-table tbody .table-row:hover {
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      transform: scale(1.01);
+    }
+
+    .modern-table td {
+      padding: 1rem;
+      border: none;
+      vertical-align: middle;
+    }
+
+    .time-cell {
+      font-weight: 600;
+      color: #495057;
+      font-family: 'Courier New', monospace;
+    }
+
+    .emotion-display {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .emotion-icon-small {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    .emotion-row-happy .emotion-icon-small { background: #28a745; }
+    .emotion-row-calm .emotion-icon-small { background: #17a2b8; }
+    .emotion-row-angry .emotion-icon-small { background: #dc3545; }
+    .emotion-row-sad .emotion-icon-small { background: #ffc107; }
+
+    .emotion-name {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .confidence-display {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .confidence-bar-small {
+      width: 60px;
+      height: 6px;
+      background: #e9ecef;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .confidence-fill-small {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .confidence-fill-small.emotion-happy { background: #28a745; }
+    .confidence-fill-small.emotion-calm { background: #17a2b8; }
+    .confidence-fill-small.emotion-angry { background: #dc3545; }
+    .confidence-fill-small.emotion-sad { background: #ffc107; }
+
+    .confidence-text {
+      font-weight: 500;
+      color: #495057;
+    }
+
+    .badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .badge-success { background: #28a745; color: white; }
+    .badge-warning { background: #ffc107; color: #212529; }
+    .badge-secondary { background: #6c757d; color: white; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .empty-icon {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: white;
+      margin: 0 auto 2rem;
+    }
+
+    .empty-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .empty-description {
+      color: #6c757d;
+      font-size: 1.1rem;
+    }
+
+    /* Action Footer */
+    .action-footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding: 2rem;
+    }
+
+    .btn {
+      border-radius: 10px;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-lg {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d, #495057);
+      color: white;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-header {
+        padding: 2rem 1rem;
+        margin: -0.5rem -0.5rem 2rem -0.5rem;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .timeline-wrapper {
+        padding-left: 1rem;
+      }
+
+      .timeline-wrapper::before {
+        left: 0.5rem;
+      }
+
+      .timeline-marker {
+        left: -1.5rem;
+      }
+
+      .modern-table {
+        font-size: 0.85rem;
+      }
+
+      .modern-table th,
+      .modern-table td {
+        padding: 0.75rem 0.5rem;
+      }
+
+      .confidence-display {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+      }
+
+      .action-footer .btn {
+        display: block;
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+
+      .action-footer .btn:last-child {
+        margin-bottom: 0;
+      }
+    }
+  </style>
+{% endblock %}

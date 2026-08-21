@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Emotion Analytics | EmotionApp{% endblock %}
+
+{% block content %}
+  <h2>Emotion Analytics</h2>
+
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <label for="startDate" class="form-label">Start Date</label>
+      <input type="date" id="startDate" class="form-control">
+    </div>
+    <div class="col-md-4">
+      <label for="endDate" class="form-label">End Date</label>
+      <input type="date" id="endDate" class="form-control">
+    </div>
+    <div class="col-md-4 align-self-end">
+      <button id="filterBtn" class="btn btn-primary">Filter</button>
+    </div>
+  </div>
+
+  <canvas id="emotionChart" height="100"></canvas>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function(){
+      const ctx = document.getElementById('emotionChart').getContext('2d');
+      const labels = {{ labels|tojson }};
+      const data   = {{ data|tojson }};
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Emotion Count',
+            data: data,
+            backgroundColor: 'rgba(54, 162, 235, 0.6)'
+          }]
+        },
+        options: { responsive: true }
+      });
+    });
+  </script>
+{% endblock %}

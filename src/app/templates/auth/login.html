@@ -1,0 +1,671 @@
+{% extends 'base.html' %}
+{% block title %}Login | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Hero Header -->
+  <div class="hero-header mb-5">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="hero-title mb-4">Welcome Back</h1>
+          <p class="hero-subtitle mb-4">
+            Continue your emotional journey and discover insights about your well-being. 
+            Sign in to access your personal emotion tracking dashboard.
+          </p>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="welcome-animation">
+            <div class="emotion-rings">
+              <div class="ring ring-1"></div>
+              <div class="ring ring-2"></div>
+              <div class="ring ring-3"></div>
+              <div class="center-icon">
+                <i class="fas fa-heart"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Form Section -->
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="login-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="fas fa-sign-in-alt"></i>
+          </div>
+          <div class="card-title-group">
+            <h3 class="card-title">Sign In</h3>
+            <p class="card-subtitle">Access your emotion tracking dashboard</p>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('auth.login') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-user"></i>
+                </div>
+                {{ form.username.label(class="form-label") }}
+                {{ form.username(class="form-control modern-input", placeholder="Enter your username") }}
+                {% for e in form.username.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-lock"></i>
+                </div>
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control modern-input", placeholder="Enter your password") }}
+                {% for e in form.password.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="form-group mb-4">
+              <div class="custom-checkbox">
+                {{ form.remember(class="checkbox-input") }}
+                <label for="{{ form.remember.id }}" class="checkbox-label">
+                  <span class="checkbox-custom">
+                    <i class="fas fa-check"></i>
+                  </span>
+                  {{ form.remember.label.text }}
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 modern-btn login-btn">
+              <i class="fas fa-sign-in-alt me-2"></i>{{ form.submit.label.text }}
+            </button>
+          </form>
+        </div>
+
+        <div class="card-footer">
+          <div class="auth-links">
+            <p class="text-center mb-0">
+              Don't have an account? 
+              <a href="{{ url_for('auth.register') }}" class="auth-link">
+                <i class="fas fa-user-plus me-1"></i>Sign up here
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="features-section mt-5">
+    <div class="row">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h5 class="feature-title">Track Progress</h5>
+          <p class="feature-description">Monitor your emotional patterns and see your growth over time</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-brain"></i>
+          </div>
+          <h5 class="feature-title">AI Insights</h5>
+          <p class="feature-description">Get personalized insights powered by advanced emotion analysis</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h5 class="feature-title">Secure & Private</h5>
+          <p class="feature-description">Your emotional data is protected with enterprise-grade security</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <style>
+    /* Body Background */
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+
+    /* Hero Section */
+    .hero-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      color: white;
+      margin: -1rem -1rem 3rem -1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+      opacity: 0.3;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, #fff, #f8f9fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Welcome Animation */
+    .welcome-animation {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 150px;
+    }
+
+    .emotion-rings {
+      position: relative;
+      width: 120px;
+      height: 120px;
+    }
+
+    .ring {
+      position: absolute;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    .ring-1 {
+      width: 120px;
+      height: 120px;
+      top: 0;
+      left: 0;
+      animation-delay: 0s;
+    }
+
+    .ring-2 {
+      width: 90px;
+      height: 90px;
+      top: 15px;
+      left: 15px;
+      animation-delay: 1s;
+    }
+
+    .ring-3 {
+      width: 60px;
+      height: 60px;
+      top: 30px;
+      left: 30px;
+      animation-delay: 2s;
+    }
+
+    .center-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      color: rgba(255, 255, 255, 0.9);
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+
+    /* Login Card */
+    .login-card {
+      background: white;
+      border-radius: 25px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-header {
+      padding: 2rem 2rem 1rem;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .card-header::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      flex-shrink: 0;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .card-title-group {
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #333;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .card-subtitle {
+      color: #6c757d;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    .card-footer {
+      padding: 1.5rem 2rem;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+    }
+
+    /* Form Styling */
+    .form-group {
+      position: relative;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 45px;
+      color: #6c757d;
+      z-index: 10;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modern-input {
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1rem 1rem 1rem 3rem;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    .modern-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+      background: white;
+      outline: none;
+    }
+
+    .modern-input:focus + .input-icon {
+      color: #667eea;
+      transform: scale(1.1);
+    }
+
+    .modern-input:hover {
+      border-color: #dee2e6;
+      background: white;
+    }
+
+    /* Custom Checkbox */
+    .custom-checkbox {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .checkbox-input {
+      opacity: 0;
+      position: absolute;
+    }
+
+    .checkbox-custom {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #e9ecef;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    .checkbox-custom i {
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s ease;
+      color: white;
+      font-size: 0.75rem;
+    }
+
+    .checkbox-input:checked + .checkbox-label .checkbox-custom {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-color: #667eea;
+    }
+
+    .checkbox-input:checked + .checkbox-label .checkbox-custom i {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .checkbox-label {
+      font-weight: 500;
+      color: #495057;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Error Messages */
+    .error-message {
+      color: #dc3545;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      background: #f8d7da;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border-left: 3px solid #dc3545;
+    }
+
+    /* Modern Buttons */
+    .modern-btn {
+      border-radius: 12px;
+      font-weight: 600;
+      padding: 1rem 2rem;
+      transition: all 0.3s ease;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modern-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .modern-btn:hover::before {
+      left: 100%;
+    }
+
+    .login-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Auth Links */
+    .auth-link {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .auth-link:hover {
+      color: #764ba2;
+      text-decoration: none;
+    }
+
+    /* Features Section */
+    .features-section {
+      margin-top: 4rem;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      height: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      margin: 0 auto 1rem;
+    }
+
+    .feature-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-description {
+      color: #6c757d;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.7;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 0.3;
+      }
+    }
+
+    @keyframes heartbeat {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-header {
+        padding: 2rem 1rem;
+        margin: -0.5rem -0.5rem 2rem -0.5rem;
+        text-align: center;
+      }
+
+      .hero-title {
+        font-size: 2.25rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .emotion-rings {
+        width: 80px;
+        height: 80px;
+      }
+
+      .ring-1 {
+        width: 80px;
+        height: 80px;
+      }
+
+      .ring-2 {
+        width: 60px;
+        height: 60px;
+        top: 10px;
+        left: 10px;
+      }
+
+      .ring-3 {
+        width: 40px;
+        height: 40px;
+        top: 20px;
+        left: 20px;
+      }
+
+      .center-icon {
+        font-size: 1.5rem;
+      }
+
+      .card-header {
+        padding: 1.5rem 1.5rem 1rem;
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      .card-footer {
+        padding: 1rem 1.5rem;
+      }
+
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+      }
+
+      .modern-input {
+        padding: 0.875rem 0.875rem 0.875rem 2.5rem;
+      }
+
+      .input-icon {
+        top: 40px;
+        left: 12px;
+        font-size: 0.9rem;
+      }
+
+      .features-section {
+        margin-top: 2rem;
+      }
+
+      .feature-card {
+        margin-bottom: 1rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .hero-header {
+        padding: 1.5rem 1rem;
+      }
+
+      .hero-title {
+        font-size: 1.75rem;
+      }
+
+      .card-header {
+        padding: 1rem;
+      }
+
+      .card-body {
+        padding: 1rem;
+      }
+
+      .card-footer {
+        padding: 1rem;
+      }
+    }
+  </style>
+{% endblock %}

@@ -1,0 +1,894 @@
+{# app/templates/user/home.html #}
+{% extends 'base.html' %}
+{% block title %}Emotion Detection | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Hero Header -->
+  <div class="hero-header mb-5">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <h1 class="hero-title mb-4">AI Emotion Detection</h1>
+          <p class="hero-subtitle mb-4">
+            Discover your emotional state through advanced AI analysis. Upload audio or record in real-time to get instant emotion recognition with personalized insights.
+          </p>
+          <div class="hero-stats d-flex gap-4">
+            <div class="stat-item">
+              <div class="stat-number">98%</div>
+              <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">4</div>
+              <div class="stat-label">Emotions</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">24/7</div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center">
+          <div class="hero-image-container">
+            <img
+              src="{{ url_for('static', filename='images/overview.jpg') }}"
+              alt="System overview"
+              class="hero-image"
+            >
+            <div class="floating-elements">
+              <div class="floating-element element-1">
+                <i class="fas fa-smile text-success"></i>
+              </div>
+              <div class="floating-element element-2">
+                <i class="fas fa-angry text-danger"></i>
+              </div>
+              <div class="floating-element element-3">
+                <i class="fas fa-leaf text-info"></i>
+              </div>
+              <div class="floating-element element-4">
+                <i class="fas fa-sad-tear text-warning"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emotion Info Cards -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="info-card">
+        <div class="row align-items-center">
+          <div class="col-lg-8">
+            <h3 class="mb-3">
+              <i class="fas fa-brain text-primary me-2"></i>
+              Understanding Your Emotions
+            </h3>
+            <p class="mb-0">
+              Emotions play a vital role in shaping our mental health and overall well‐being. 
+              They serve as internal signals, helping us respond to different life experiences—from joy 
+              and love to sadness and fear. When well‐regulated and expressed in healthy ways, emotions 
+              enhance our ability to cope with stress, build relationships, and make sound decisions.
+            </p>
+          </div>
+          <div class="col-lg-4 text-center">
+            <div class="emotion-wheel">
+              <div class="wheel-segment segment-happy">
+                <i class="fas fa-smile"></i>
+              </div>
+              <div class="wheel-segment segment-angry">
+                <i class="fas fa-angry"></i>
+              </div>
+              <div class="wheel-segment segment-calm">
+                <i class="fas fa-leaf"></i>
+              </div>
+              <div class="wheel-segment segment-sad">
+                <i class="fas fa-sad-tear"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detection Section -->
+  <section id="detection" class="mb-5">
+    <div class="section-header text-center mb-5">
+      <h2 class="section-title">
+        <i class="fas fa-microphone-alt text-primary me-2"></i>
+        AI Emotion Detection
+      </h2>
+      <p class="section-subtitle">Choose your preferred method to analyze your emotional state</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- File Upload Card -->
+      <div class="col-lg-6">
+        <div class="detection-card upload-card">
+          <div class="card-icon">
+            <i class="fas fa-cloud-upload-alt"></i>
+          </div>
+          <h4 class="card-title">Upload Audio File</h4>
+          <p class="card-description">
+            Upload your audio file and let our AI analyze the emotions in your voice
+          </p>
+          
+          <form
+            id="uploadForm"
+            method="POST"
+            action="{{ url_for('user.predict') }}"
+            enctype="multipart/form-data"
+            class="upload-form"
+          >
+            <div class="file-input-wrapper">
+              <input
+                type="file"
+                id="audioFile"
+                name="audio"
+                accept="audio/*"
+                class="file-input"
+              >
+              <label for="audioFile" class="file-input-label">
+                <i class="fas fa-plus me-2"></i>
+                Choose Audio File
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+              <i class="fas fa-upload me-2"></i>Upload & Detect
+            </button>
+          </form>
+          
+          <div id="uploadResult" class="result-container mt-3"></div>
+          
+          <div class="supported-formats">
+            <small class="text-muted">
+              <i class="fas fa-info-circle me-1"></i>
+              Supports: MP3, WAV, M4A, OGG
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Recording Card -->
+      <div class="col-lg-6">
+        <div class="detection-card record-card">
+          <div class="card-icon">
+            <i class="fas fa-microphone recording-icon"></i>
+          </div>
+          <h4 class="card-title">Live Recording</h4>
+          <p class="card-description">
+            Record your voice in real-time for instant emotion analysis
+          </p>
+          
+          <div class="recording-controls mb-4">
+            <button id="recordBtn" class="btn btn-success btn-lg me-2">
+              <i class="fas fa-record-vinyl me-2"></i>Start Recording
+            </button>
+            <button id="stopRecordBtn" class="btn btn-danger btn-lg me-2" disabled>
+              <i class="fas fa-stop me-2"></i>Stop
+            </button>
+            <button id="detectBtn" class="btn btn-primary btn-lg me-2" disabled>
+              <i class="fas fa-brain me-2"></i>Analyze
+            </button>
+            <button id="resetBtn" class="btn btn-outline-secondary btn-lg" disabled>
+              <i class="fas fa-redo me-2"></i>Reset
+            </button>
+          </div>
+
+          <div class="recording-visualization">
+            <canvas
+              id="waveform"
+              width="600" height="120"
+              class="waveform-canvas"
+            >
+              Your browser doesn't support canvas.
+            </canvas>
+            
+            <audio
+              id="playback"
+              controls
+              class="audio-player"
+            >
+              Your browser doesn't support audio playback.
+            </audio>
+          </div>
+
+          <div class="recording-status">
+            <div class="status-indicator">
+              <i class="fas fa-circle status-dot"></i>
+              <span class="status-text">Ready to record</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results Section -->
+  <section id="result" class="mb-5">
+    <div class="result-section">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <div class="emotion-display">
+            <div id="liveResult" class="emotion-result">
+              <span class="result-label">Current Emotion</span>
+              <span class="result-value">–– Awaiting Analysis ––</span>
+            </div>
+            
+            <div class="confidence-meter">
+              <div class="meter-label">Confidence Level</div>
+              <div class="meter-bar">
+                <div class="meter-fill" id="confidenceFill" style="width: 0%"></div>
+              </div>
+              <div class="meter-value" id="confidenceValue">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-6 text-center">
+          <div class="emotion-visual">
+            <div class="emotion-face-container">
+              <img
+                id="emotion-face"
+                src="{{ url_for('static', filename='images/calm.png') }}"
+                alt="Emotion face"
+                class="emotion-face"
+              >
+              <div class="emotion-glow"></div>
+            </div>
+            
+            <div class="emotion-advice">
+              <h5 class="advice-title">Personalized Insight</h5>
+              <p id="advice" class="advice-text">
+                Upload an audio file or record your voice to receive personalized emotional insights and recommendations.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Highlights -->
+  <div class="row">
+    <div class="col-12">
+      <div class="features-section">
+        <h3 class="features-title text-center mb-4">
+          <i class="fas fa-star text-warning me-2"></i>
+          Why Choose Our AI?
+        </h3>
+        <div class="row g-4">
+          <div class="col-md-3">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-bolt text-warning"></i>
+              </div>
+              <h5>Real-time Analysis</h5>
+              <p>Get instant emotion detection results with our advanced AI processing</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-shield-alt text-success"></i>
+              </div>
+              <h5>Privacy Focused</h5>
+              <p>Your audio data is processed securely and never stored permanently</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-chart-line text-info"></i>
+              </div>
+              <h5>Detailed Insights</h5>
+              <p>Receive comprehensive emotional analysis with confidence metrics</p>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-mobile-alt text-primary"></i>
+              </div>
+              <h5>Multi-platform</h5>
+              <p>Works seamlessly across all devices and platforms</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.emotionFaces = {
+        'Angry': '{{ url_for("static", filename="images/angry.png") }}',
+        'Happy': '{{ url_for("static", filename="images/happy.png") }}',
+        'Sad'  : '{{ url_for("static", filename="images/sad.png") }}',
+        'Calm' : '{{ url_for("static", filename="images/calm.png") }}'
+      };
+    });
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  
+  <style>
+    /* Hero Section */
+    .hero-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 4rem 2rem;
+      color: white;
+      margin: -1rem -1rem 3rem -1rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(45deg, #fff, #f8f9fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    .hero-stats {
+      margin-top: 2rem;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .hero-image-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-image {
+      max-width: 350px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+
+    .hero-image:hover {
+      transform: scale(1.05);
+    }
+
+    .floating-elements {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .floating-element {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      animation: floating 3s ease-in-out infinite;
+    }
+
+    .element-1 { top: 10%; right: 20%; animation-delay: 0s; }
+    .element-2 { top: 30%; left: 10%; animation-delay: 0.5s; }
+    .element-3 { bottom: 30%; right: 10%; animation-delay: 1s; }
+    .element-4 { bottom: 10%; left: 20%; animation-delay: 1.5s; }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+
+    /* Info Card */
+    .info-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 20px;
+      padding: 3rem;
+      border: 1px solid #e9ecef;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .emotion-wheel {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      position: relative;
+      margin: 0 auto;
+      animation: rotate 20s linear infinite;
+    }
+
+    .wheel-segment {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .segment-happy {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .segment-angry {
+      background: linear-gradient(135deg, #dc3545, #fd7e14);
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .segment-sad {
+      background: linear-gradient(135deg, #ffc107, #fd7e14);
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .segment-calm {
+      background: linear-gradient(135deg, #17a2b8, #6f42c1);
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Section Headers */
+    .section-header {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .section-subtitle {
+      font-size: 1.2rem;
+      color: #6c757d;
+    }
+
+    /* Detection Cards */
+    .detection-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      border: 1px solid #e9ecef;
+      height: 100%;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detection-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    }
+
+    .detection-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .card-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .card-description {
+      color: #6c757d;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    /* File Upload Styling */
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .file-input {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .file-input-label {
+      display: block;
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border: 2px dashed #dee2e6;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .file-input-label:hover {
+      background: linear-gradient(135deg, #e9ecef, #dee2e6);
+      border-color: #667eea;
+      color: #667eea;
+    }
+
+    .supported-formats {
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* Recording Controls */
+    .recording-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .recording-visualization {
+      margin-bottom: 1.5rem;
+    }
+
+    .waveform-canvas {
+      width: 100%;
+      height: 120px;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      background: #f8f9fa;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .audio-player {
+      width: 100%;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .recording-status {
+      text-align: center;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      font-size: 0.8rem;
+      color: #28a745;
+      animation: pulse 2s infinite;
+    }
+
+    .status-text {
+      font-weight: 500;
+      color: #6c757d;
+    }
+
+    /* Results Section */
+    .result-section {
+      background: white;
+      border-radius: 20px;
+      padding: 3rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      border: 1px solid #e9ecef;
+    }
+
+    .emotion-display {
+      margin-bottom: 2rem;
+    }
+
+    .emotion-result {
+      margin-bottom: 2rem;
+    }
+
+    .result-label {
+      display: block;
+      font-size: 1rem;
+      color: #6c757d;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .result-value {
+      display: block;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .confidence-meter {
+      margin-bottom: 1.5rem;
+    }
+
+    .meter-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #6c757d;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .meter-bar {
+      height: 10px;
+      background: #e9ecef;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #28a745, #20c997);
+      border-radius: 5px;
+      transition: all 0.5s ease;
+    }
+
+    .meter-value {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .emotion-visual {
+      text-align: center;
+    }
+
+    .emotion-face-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 2rem;
+    }
+
+    .emotion-face {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      transition: all 0.5s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .emotion-glow {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      bottom: -10px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      opacity: 0;
+      transition: all 0.5s ease;
+      z-index: -1;
+    }
+
+    .emotion-face:hover + .emotion-glow {
+      opacity: 0.3;
+    }
+
+    .advice-title {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .advice-text {
+      color: #6c757d;
+      line-height: 1.6;
+      font-size: 1.1rem;
+    }
+
+    /* Features Section */
+    .features-section {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      margin-top: 3rem;
+    }
+
+    .features-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+
+    .feature-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(102, 126, 234, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 1rem;
+    }
+
+    .feature-item h5 {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+
+    .feature-item p {
+      color: #6c757d;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Button Enhancements */
+    .btn {
+      border-radius: 10px;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-lg {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc3545, #fd7e14);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-header {
+        padding: 2rem 1rem;
+        margin: -0.5rem -0.5rem 2rem -0.5rem;
+      }
+
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-stats {
+        flex-direction: column;
+        gap: 1rem !important;
+      }
+      
+      .hero-stats .stat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+      }
+
+      .detection-card {
+        padding: 1.5rem;
+      }
+
+      .recording-controls {
+        flex-direction: column;
+      }
+
+      .recording-controls .btn {
+        width: 100%;
+      }
+
+      .emotion-face {
+        width: 150px;
+        height: 150px;
+      }
+
+      .floating-elements {
+        display: none;
+      }
+    }
+
+    /* Animation Classes */
+    .animate-in {
+      animation: fadeInUp 0.8s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+{% endblock %}

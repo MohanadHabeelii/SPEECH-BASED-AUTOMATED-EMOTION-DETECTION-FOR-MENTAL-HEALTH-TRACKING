@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+{% block title %}Profile | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Hero Header -->
+  <div class="hero-header mb-5">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="hero-title mb-4">Your Profile</h1>
+          <p class="hero-subtitle mb-4">
+            Manage your account settings, update your personal information, and secure your emotional journey with a strong password.
+          </p>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="profile-avatar">
+            <div class="avatar-circle">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="avatar-status">
+              <i class="fas fa-check-circle"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Settings Section -->
+  <div class="row g-4">
+    <!-- Edit Profile Card -->
+    <div class="col-lg-6">
+      <div class="settings-card">
+        <div class="card-header">
+          <div class="card-icon">
+            <i class="fas fa-user-edit"></i>
+          </div>
+          <div class="card-title-group">
+            <h4 class="card-title">Edit Profile</h4>
+            <p class="card-subtitle">Update your personal information</p>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('user.profile') }}">
+            {{ profile_form.hidden_tag() }}
+            
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-user"></i>
+                </div>
+                {{ profile_form.username.label(class="form-label") }}
+                {{ profile_form.username(class="form-control modern-input") }}
+                {% for e in profile_form.username.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-envelope"></i>
+                </div>
+                {{ profile_form.email.label(class="form-label") }}
+                {{ profile_form.email(class="form-control modern-input") }}
+                {% for e in profile_form.email.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-lg w-100 modern-btn">
+              <i class="fas fa-save me-2"></i>{{ profile_form.submit.label.text }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Password Card -->
+    <div class="col-lg-6">
+      <div class="settings-card">
+        <div class="card-header">
+          <div class="card-icon security-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <div class="card-title-group">
+            <h4 class="card-title">Change Password</h4>
+            <p class="card-subtitle">Keep your account secure</p>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('user.change_password') }}">
+            {{ password_form.hidden_tag() }}
+            
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-lock"></i>
+                </div>
+                {{ password_form.old_password.label(class="form-label") }}
+                {{ password_form.old_password(class="form-control modern-input") }}
+                {% for e in password_form.old_password.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-key"></i>
+                </div>
+                {{ password_form.new_password.label(class="form-label") }}
+                {{ password_form.new_password(class="form-control modern-input") }}
+                {% for e in password_form.new_password.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <div class="form-group mb-4">
+              <div class="input-wrapper">
+                <div class="input-icon">
+                  <i class="fas fa-check-double"></i>
+                </div>
+                {{ password_form.confirm_password.label(class="form-label") }}
+                {{ password_form.confirm_password(class="form-control modern-input") }}
+                {% for e in password_form.confirm_password.errors %}
+                  <div class="error-message">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ e }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <button type="submit" class="btn btn-warning btn-lg w-100 modern-btn">
+              <i class="fas fa-shield-alt me-2"></i>{{ password_form.submit.label.text }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Footer -->
+  <div class="action-footer">
+    <a href="{{ url_for('user.home') }}" class="btn btn-secondary btn-lg">
+      <i class="fas fa-arrow-left me-2"></i>Back to Home
+    </a>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <style>
+    /* Hero Section */
+    .hero-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      color: white;
+      margin: -1rem -1rem 3rem -1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, #fff, #f8f9fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    /* Profile Avatar */
+    .profile-avatar {
+      position: relative;
+      display: inline-block;
+    }
+
+    .avatar-circle {
+      width: 120px;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: white;
+      backdrop-filter: blur(10px);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .avatar-status {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      background: #28a745;
+      border: 3px solid white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: white;
+    }
+
+    /* Settings Cards */
+    .settings-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+
+    .settings-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+      padding: 2rem 2rem 1rem;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .security-icon {
+      background: linear-gradient(135deg, #ffc107, #fd7e14);
+    }
+
+    .card-title-group {
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #333;
+      margin: 0 0 0.25rem 0;
+    }
+
+    .card-subtitle {
+      color: #6c757d;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    /* Form Styling */
+    .form-group {
+      position: relative;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 45px;
+      color: #6c757d;
+      z-index: 10;
+      font-size: 1rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modern-input {
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1rem 1rem 1rem 3rem;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    .modern-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+      background: white;
+      outline: none;
+    }
+
+    .modern-input:hover {
+      border-color: #dee2e6;
+      background: white;
+    }
+
+    /* Error Messages */
+    .error-message {
+      color: #dc3545;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      background: #f8d7da;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border-left: 3px solid #dc3545;
+    }
+
+    /* Modern Buttons */
+    .modern-btn {
+      border-radius: 12px;
+      font-weight: 600;
+      padding: 1rem 2rem;
+      transition: all 0.3s ease;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modern-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .modern-btn:hover::before {
+      left: 100%;
+    }
+
+    .modern-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #ffc107, #fd7e14);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d, #495057);
+    }
+
+    /* Action Footer */
+    .action-footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid #e9ecef;
+    }
+
+    /* Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-header {
+        padding: 2rem 1rem;
+        margin: -0.5rem -0.5rem 2rem -0.5rem;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .avatar-circle {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+      }
+
+      .avatar-status {
+        width: 24px;
+        height: 24px;
+        font-size: 0.7rem;
+      }
+
+      .card-header {
+        padding: 1.5rem 1.5rem 1rem;
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+      }
+
+      .modern-input {
+        padding: 0.875rem 0.875rem 0.875rem 2.5rem;
+      }
+
+      .input-icon {
+        top: 40px;
+        left: 12px;
+        font-size: 0.9rem;
+      }
+
+      .modern-btn {
+        padding: 0.875rem 1.5rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .hero-header {
+        text-align: center;
+      }
+
+      .card-header {
+        padding: 1rem;
+      }
+
+      .card-body {
+        padding: 1rem;
+      }
+    }
+  </style>
+{% endblock %}

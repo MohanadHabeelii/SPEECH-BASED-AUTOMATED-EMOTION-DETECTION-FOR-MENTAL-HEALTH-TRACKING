@@ -1,0 +1,465 @@
+{% extends 'base.html' %}
+{% block title %}User Management | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Dashboard Header -->
+  <div class="dashboard-header mb-5">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="dashboard-title mb-2">User Management</h1>
+        <p class="text-muted mb-0">Manage user accounts, roles, and permissions across your EmotionApp</p>
+      </div>
+      <div class="dashboard-actions">
+        <span class="badge bg-success px-3 py-2">
+          <i class="fas fa-users me-1"></i>{{ users|selectattr('role', 'ne', 'admin')|list|length }} Users
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Summary Cards -->
+  <div class="row mb-5">
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-primary bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-users text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Total Users</h6>
+              <h2 class="mb-0 fw-bold">{{ users|selectattr('role', 'ne', 'admin')|list|length }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-primary" style="width: 85%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-success bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-user-check text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Active Users</h6>
+              <h2 class="mb-0 fw-bold">{{ users|selectattr('is_active', 'equalto', true)|selectattr('role', 'ne', 'admin')|list|length }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-success" style="width: 75%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-warning bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-user-slash text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Inactive Users</h6>
+              <h2 class="mb-0 fw-bold">{{ users|selectattr('is_active', 'equalto', false)|selectattr('role', 'ne', 'admin')|list|length }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-warning" style="width: 45%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+      <div class="stat-card card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center">
+            <div class="stat-icon bg-info bg-gradient rounded-circle p-3 me-3">
+              <i class="fas fa-user-tie text-white"></i>
+            </div>
+            <div class="flex-grow-1">
+              <h6 class="text-muted mb-1 small">Moderators</h6>
+              <h2 class="mb-0 fw-bold">{{ users|selectattr('role', 'equalto', 'moderator')|list|length }}</h2>
+            </div>
+          </div>
+          <div class="progress mt-3" style="height: 4px;">
+            <div class="progress-bar bg-info" style="width: 60%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Filter Section -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-filter text-primary me-2"></i>
+            <h4 class="mb-0">Filter Users</h4>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" class="row g-4">
+            {{ form.hidden_tag() }}
+            <div class="col-lg-4 col-md-6">
+              <div class="form-group">
+                {{ form.is_active.label(class="form-label fw-semibold mb-2") }}
+                {{ form.is_active(class="form-select form-select-lg") }}
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <div class="form-group">
+                {{ form.role.label(class="form-label fw-semibold mb-2") }}
+                {{ form.role(class="form-select form-select-lg") }}
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-12 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary btn-lg w-100 py-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                <i class="fas fa-search me-2"></i>{{ form.submit.label.text }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Users Table -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-table text-primary me-2"></i>
+              <h4 class="mb-0">Users Overview</h4>
+            </div>
+            <span class="badge bg-light text-muted">{{ users|selectattr('role', 'ne', 'admin')|list|length }} entries</span>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 modern-table">
+              <thead class="table-light">
+                <tr>
+                  <th class="border-0 py-4 px-4">
+                    <i class="fas fa-user me-2 text-muted"></i>Username
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-envelope me-2 text-muted"></i>Email
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-user-tag me-2 text-muted"></i>Role
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-circle me-2 text-muted"></i>Status
+                  </th>
+                  <th class="border-0 py-4">
+                    <i class="fas fa-clock me-2 text-muted"></i>Last Login
+                  </th>
+                  <th class="border-0 py-4 text-center">
+                    <i class="fas fa-cogs me-2 text-muted"></i>Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {% set filtered_users = users|selectattr('role', 'ne', 'admin')|list %}
+                {% if filtered_users %}
+                  {% for u in filtered_users %}
+                  <tr class="activity-row">
+                    <td class="py-4 px-4">
+                      <div class="d-flex align-items-center">
+                        <div class="avatar-circle bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px; font-size: 16px;">
+                          {{ u.username[0]|upper }}
+                        </div>
+                        <div>
+                          <span class="fw-semibold d-block">{{ u.username }}</span>
+                          <small class="text-muted">User ID: {{ u.id }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-4">
+                      <a href="mailto:{{ u.email }}" class="text-decoration-none text-primary">
+                        <i class="fas fa-envelope me-2"></i>{{ u.email }}
+                      </a>
+                    </td>
+                    <td class="py-4">
+                      <span class="badge {% if u.role == 'moderator' %}bg-warning{% else %}bg-secondary{% endif %} px-3 py-2 rounded-pill">
+                        <i class="fas fa-user-tag me-1"></i>{{ u.role|title }}
+                      </span>
+                    </td>
+                    <td class="py-4">
+                      {% if u.is_active %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill">
+                          <i class="fas fa-check-circle me-1"></i>Active
+                        </span>
+                      {% else %}
+                        <span class="badge bg-secondary px-3 py-2 rounded-pill">
+                          <i class="fas fa-times-circle me-1"></i>Inactive
+                        </span>
+                      {% endif %}
+                    </td>
+                    <td class="py-4">
+                      {% if u.last_login %}
+                        <div class="text-muted">
+                          <div class="fw-medium">{{ u.last_login.strftime('%Y-%m-%d') }}</div>
+                          <small>{{ u.last_login.strftime('%H:%M:%S') }}</small>
+                        </div>
+                      {% else %}
+                        <span class="text-muted fst-italic">
+                          <i class="fas fa-minus-circle me-1"></i>Never
+                        </span>
+                      {% endif %}
+                    </td>
+                    <td class="py-4">
+                      <!-- Mobile Actions -->
+                      <div class="btn-group-vertical btn-group-sm d-md-none" role="group">
+                        <a href="{{ url_for('admin.toggle_user', user_id=u.id) }}"
+                           class="btn {% if u.is_active %}btn-warning{% else %}btn-success{% endif %} mb-1"
+                           title="{% if u.is_active %}Deactivate{% else %}Activate{% endif %} {{ u.username }}">
+                          <i class="fas {% if u.is_active %}fa-user-slash{% else %}fa-user-check{% endif %} me-1"></i>
+                          {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                        </a>
+
+                        <a href="{{ url_for('admin.reset_user_password', user_id=u.id) }}"
+                           class="btn btn-secondary mb-1"
+                           title="Reset password for {{ u.username }}">
+                          <i class="fas fa-key me-1"></i>Reset PW
+                        </a>
+
+                        <a href="{{ url_for('admin.user_records', user_id=u.id) }}"
+                           class="btn btn-info mb-1"
+                           title="View records for {{ u.username }}">
+                          <i class="fas fa-file-alt me-1"></i>Records
+                        </a>
+
+                        <form method="post"
+                              action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete {{ u.username }}? This action cannot be undone.');"
+                              class="d-inline">
+                          {{ form.csrf_token }}
+                          <button type="submit" 
+                                  class="btn btn-danger w-100"
+                                  title="Delete {{ u.username }}">
+                            <i class="fas fa-trash me-1"></i>Delete
+                          </button>
+                        </form>
+                      </div>
+
+                      <!-- Desktop Actions -->
+                      <div class="btn-group btn-group-sm d-none d-md-flex" role="group">
+                        <a href="{{ url_for('admin.toggle_user', user_id=u.id) }}"
+                           class="btn {% if u.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %} action-btn"
+                           title="{% if u.is_active %}Deactivate{% else %}Activate{% endif %} {{ u.username }}">
+                          <i class="fas {% if u.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                        </a>
+
+                        <a href="{{ url_for('admin.reset_user_password', user_id=u.id) }}"
+                           class="btn btn-outline-secondary action-btn"
+                           title="Reset password for {{ u.username }}">
+                          <i class="fas fa-key"></i>
+                        </a>
+
+                        <a href="{{ url_for('admin.user_records', user_id=u.id) }}"
+                           class="btn btn-outline-info action-btn"
+                           title="View records for {{ u.username }}">
+                          <i class="fas fa-file-alt"></i>
+                        </a>
+
+                        <form method="post"
+                              action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                              onsubmit="return confirm('Are you sure you want to delete {{ u.username }}? This action cannot be undone.');"
+                              class="d-inline">
+                          {{ form.csrf_token }}
+                          <button type="submit" 
+                                  class="btn btn-outline-danger action-btn"
+                                  title="Delete {{ u.username }}">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center py-5">
+                      <div class="text-muted">
+                        <i class="fas fa-users fa-4x mb-3 text-light"></i>
+                        <h5 class="text-muted">No Users Found</h5>
+                        <p>No users match the current filter criteria.</p>
+                      </div>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+  
+  <style>
+    .dashboard-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      padding: 2rem;
+      color: white;
+      margin: -1rem -1rem 2rem -1rem;
+    }
+    
+    .dashboard-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-card {
+      transition: all 0.3s ease;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+    
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .modern-table {
+      font-size: 0.95rem;
+    }
+    
+    .activity-row {
+      transition: all 0.2s ease;
+    }
+    
+    .activity-row:hover {
+      background-color: #f8f9ff !important;
+      transform: translateX(5px);
+    }
+    
+    .avatar-circle {
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    
+    .action-btn {
+      padding: 0.5rem 0.75rem;
+      margin: 0 2px;
+      transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .card {
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    
+    .card-header {
+      border-bottom: 1px solid #f1f3f4;
+    }
+    
+    .progress {
+      border-radius: 10px;
+      background-color: rgba(0,0,0,0.05);
+    }
+    
+    .progress-bar {
+      border-radius: 10px;
+    }
+    
+    .form-select {
+      border-radius: 10px;
+      border: 2px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+    
+    .form-select:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-group-vertical .btn {
+      margin-bottom: 4px;
+    }
+    
+    .btn-group-vertical .btn:last-child {
+      margin-bottom: 0;
+    }
+    
+    .badge {
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard-header {
+        margin: -0.5rem -0.5rem 1rem -0.5rem;
+        padding: 1.5rem;
+      }
+      
+      .dashboard-title {
+        font-size: 2rem;
+      }
+      
+      .stat-card {
+        margin-bottom: 1rem;
+      }
+      
+      .table-responsive {
+        font-size: 0.875rem;
+      }
+      
+      .card-body {
+        padding: 1rem;
+      }
+    }
+    
+    /* Custom animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .stat-card {
+      animation: fadeInUp 0.6s ease;
+    }
+    
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+  </style>
+{% endblock %}

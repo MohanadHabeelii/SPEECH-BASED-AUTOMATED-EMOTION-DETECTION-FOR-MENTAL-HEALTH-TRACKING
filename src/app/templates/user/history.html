@@ -1,0 +1,582 @@
+{% extends 'base.html' %}
+{% block title %}Emotion History | EmotionApp{% endblock %}
+
+{% block content %}
+  <!-- Hero Header -->
+  <div class="hero-header mb-5">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="hero-title mb-4">Your Emotion Journey</h1>
+          <p class="hero-subtitle mb-4">
+            Track your emotional patterns over time with detailed analytics and insights. 
+            Discover trends, celebrate progress, and understand your emotional well-being journey.
+          </p>
+        </div>
+        <div class="col-lg-4 text-center">
+          <div class="emotion-stats-wheel">
+            <div class="stats-center">
+              <div class="total-entries">{{ (this_month|length) + (last_month|length) + (older_months.values()|sum(attribute='__len__')|default(0)) }}</div>
+              <div class="stats-label">Total Entries</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# -- THIS MONTH -- #}
+  {% if this_month %}
+    <section class="history-section mb-5">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-calendar-alt text-primary me-2"></i>
+          This Month
+        </h2>
+        <p class="section-subtitle">Your recent emotional journey</p>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-lg-5">
+          <div class="chart-container">
+            <canvas id="thisMonthChart"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="emotion-grid">
+            {% for emotion in ['Happy', 'Calm', 'Angry', 'Sad'] %}
+              {% set total = this_month|sum(attribute='counts.' + emotion) %}
+              <div class="emotion-stat-card emotion-{{ emotion.lower() }}">
+                <div class="emotion-icon">
+                  <i class="fas fa-{% if emotion == 'Happy' %}smile{% elif emotion == 'Calm' %}leaf{% elif emotion == 'Angry' %}angry{% else %}sad-tear{% endif %}"></i>
+                </div>
+                <div class="emotion-count">{{ total }}</div>
+                <div class="emotion-label">{{ emotion }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="history-table-container">
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-calendar me-2"></i>Date</th>
+                <th><i class="fas fa-smile text-success me-2"></i>Happy</th>
+                <th><i class="fas fa-leaf text-info me-2"></i>Calm</th>
+                <th><i class="fas fa-angry text-danger me-2"></i>Angry</th>
+                <th><i class="fas fa-sad-tear text-warning me-2"></i>Sad</th>
+                <th><i class="fas fa-eye me-2"></i>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in this_month %}
+              <tr class="table-row">
+                <td class="date-cell">{{ item.day.strftime('%Y-%m-%d') }}</td>
+                <td><span class="emotion-badge badge-happy">{{ item.counts['Happy'] }}</span></td>
+                <td><span class="emotion-badge badge-calm">{{ item.counts['Calm'] }}</span></td>
+                <td><span class="emotion-badge badge-angry">{{ item.counts['Angry'] }}</span></td>
+                <td><span class="emotion-badge badge-sad">{{ item.counts['Sad'] }}</span></td>
+                <td>
+                  <a href="{{ url_for('user.history_detail', day=item.day.strftime('%Y-%m-%d')) }}"
+                     class="btn btn-outline-primary btn-sm modern-btn">
+                    <i class="fas fa-external-link-alt me-1"></i>View
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# -- LAST MONTH -- #}
+  {% if last_month %}
+    <section class="history-section mb-5">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-history text-secondary me-2"></i>
+          Last Month
+        </h2>
+      </div>
+      
+      <div class="history-table-container">
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-calendar me-2"></i>Date</th>
+                <th><i class="fas fa-smile text-success me-2"></i>Happy</th>
+                <th><i class="fas fa-leaf text-info me-2"></i>Calm</th>
+                <th><i class="fas fa-angry text-danger me-2"></i>Angry</th>
+                <th><i class="fas fa-sad-tear text-warning me-2"></i>Sad</th>
+                <th><i class="fas fa-eye me-2"></i>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in last_month %}
+              <tr class="table-row">
+                <td class="date-cell">{{ item.day.strftime('%Y-%m-%d') }}</td>
+                <td><span class="emotion-badge badge-happy">{{ item.counts['Happy'] }}</span></td>
+                <td><span class="emotion-badge badge-calm">{{ item.counts['Calm'] }}</span></td>
+                <td><span class="emotion-badge badge-angry">{{ item.counts['Angry'] }}</span></td>
+                <td><span class="emotion-badge badge-sad">{{ item.counts['Sad'] }}</span></td>
+                <td>
+                  <a href="{{ url_for('user.history_detail', day=item.day.strftime('%Y-%m-%d')) }}"
+                     class="btn btn-outline-primary btn-sm modern-btn">
+                    <i class="fas fa-external-link-alt me-1"></i>View
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# -- OLDER MONTHS -- #}
+  {% for month_label, days in older_months.items() %}
+    <section class="history-section mb-5">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-archive text-muted me-2"></i>
+          {{ month_label }}
+        </h2>
+      </div>
+      
+      <div class="history-table-container">
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th><i class="fas fa-calendar me-2"></i>Date</th>
+                <th><i class="fas fa-smile text-success me-2"></i>Happy</th>
+                <th><i class="fas fa-leaf text-info me-2"></i>Calm</th>
+                <th><i class="fas fa-angry text-danger me-2"></i>Angry</th>
+                <th><i class="fas fa-sad-tear text-warning me-2"></i>Sad</th>
+                <th><i class="fas fa-eye me-2"></i>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in days %}
+              <tr class="table-row">
+                <td class="date-cell">{{ item.day.strftime('%Y-%m-%d') }}</td>
+                <td><span class="emotion-badge badge-happy">{{ item.counts['Happy'] }}</span></td>
+                <td><span class="emotion-badge badge-calm">{{ item.counts['Calm'] }}</span></td>
+                <td><span class="emotion-badge badge-angry">{{ item.counts['Angry'] }}</span></td>
+                <td><span class="emotion-badge badge-sad">{{ item.counts['Sad'] }}</span></td>
+                <td>
+                  <a href="{{ url_for('user.history_detail', day=item.day.strftime('%Y-%m-%d')) }}"
+                     class="btn btn-outline-primary btn-sm modern-btn">
+                    <i class="fas fa-external-link-alt me-1"></i>View
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+
+  {% if not this_month and not last_month and not older_months %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <h3 class="empty-title">No History Yet</h3>
+      <p class="empty-description">Start your emotional journey by recording or uploading your first audio analysis.</p>
+      <a href="{{ url_for('user.home') }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-microphone me-2"></i>Start Analyzing
+      </a>
+    </div>
+  {% endif %}
+
+  <div class="action-footer">
+    <a href="{{ url_for('user.home') }}" class="btn btn-secondary btn-lg">
+      <i class="fas fa-arrow-left me-2"></i>Back to Home
+    </a>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const labels = {{ month_labels | tojson }};
+    const data   = {{ month_data   | tojson }};
+
+    if(document.getElementById('thisMonthChart')) {
+      new Chart(
+        document.getElementById('thisMonthChart'),
+        {
+          type: 'doughnut',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'This Month',
+              data: data,
+              backgroundColor: [
+                '#28a745', // Happy - Green
+                '#17a2b8', // Calm - Teal  
+                '#dc3545', // Angry - Red
+                '#ffc107'  // Sad - Yellow
+              ],
+              borderWidth: 0,
+              hoverOffset: 10
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  padding: 20,
+                  font: {
+                    size: 14,
+                    weight: '500'
+                  }
+                }
+              }
+            }
+          }
+        }
+      );
+    }
+  </script>
+  
+  <style>
+    /* Hero Section */
+    .hero-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      color: white;
+      margin: -1rem -1rem 3rem -1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(45deg, #fff, #f8f9fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    .emotion-stats-wheel {
+      width: 120px;
+      height: 120px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      position: relative;
+      animation: rotate 20s linear infinite;
+    }
+
+    .stats-center {
+      text-align: center;
+    }
+
+    .total-entries {
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .stats-label {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    /* Section Headers */
+    .history-section {
+      margin-bottom: 3rem;
+    }
+
+    .section-header {
+      margin-bottom: 2rem;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: #6c757d;
+      font-size: 1.1rem;
+    }
+
+    /* Chart Container */
+    .chart-container {
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      height: 300px;
+      position: relative;
+    }
+
+    /* Emotion Grid */
+    .emotion-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .emotion-stat-card {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .emotion-stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .emotion-happy::before { background: #28a745; }
+    .emotion-calm::before { background: #17a2b8; }
+    .emotion-angry::before { background: #dc3545; }
+    .emotion-sad::before { background: #ffc107; }
+
+    .emotion-stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .emotion-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .emotion-happy .emotion-icon { color: #28a745; }
+    .emotion-calm .emotion-icon { color: #17a2b8; }
+    .emotion-angry .emotion-icon { color: #dc3545; }
+    .emotion-sad .emotion-icon { color: #ffc107; }
+
+    .emotion-count {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .emotion-label {
+      font-size: 0.9rem;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Modern Table */
+    .history-table-container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .modern-table {
+      width: 100%;
+      margin: 0;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .modern-table thead th {
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      color: #495057;
+      font-weight: 600;
+      padding: 1.2rem 1rem;
+      text-align: left;
+      border: none;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modern-table tbody .table-row {
+      transition: all 0.3s ease;
+      border-bottom: 1px solid #f8f9fa;
+    }
+
+    .modern-table tbody .table-row:hover {
+      background: linear-gradient(135deg, #f8f9fa, #ffffff);
+      transform: scale(1.01);
+    }
+
+    .modern-table td {
+      padding: 1rem;
+      border: none;
+      vertical-align: middle;
+    }
+
+    .date-cell {
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .emotion-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: white;
+    }
+
+    .badge-happy { background: linear-gradient(135deg, #28a745, #20c997); }
+    .badge-calm { background: linear-gradient(135deg, #17a2b8, #6f42c1); }
+    .badge-angry { background: linear-gradient(135deg, #dc3545, #fd7e14); }
+    .badge-sad { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+
+    .modern-btn {
+      border-radius: 20px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+    }
+
+    .modern-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .empty-icon {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: white;
+      margin: 0 auto 2rem;
+    }
+
+    .empty-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 1rem;
+    }
+
+    .empty-description {
+      color: #6c757d;
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    /* Action Footer */
+    .action-footer {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .btn {
+      border-radius: 10px;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .btn-lg {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d, #495057);
+    }
+
+    /* Animations */
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-header {
+        padding: 2rem 1rem;
+        margin: -0.5rem -0.5rem 2rem -0.5rem;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .emotion-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-container {
+        margin-bottom: 2rem;
+      }
+
+      .modern-table {
+        font-size: 0.85rem;
+      }
+
+      .modern-table th,
+      .modern-table td {
+        padding: 0.75rem 0.5rem;
+      }
+    }
+  </style>
+{% endblock %}

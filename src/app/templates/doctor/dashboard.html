@@ -1,0 +1,74 @@
+{# ──────────────────────────────────────────────────────────────────────────
+   templates/doctor/dashboard.html
+   -------------------------------------------------------------------------
+   Shows today’s appointments for the logged-in doctor.
+   (CSRF fix ➜ the token is now a hidden <input> field, not plain text.)
+   ────────────────────────────────────────────────────────────────────────── #}
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard | EmotionApp{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Today’s Bookings</h1>
+
+{% if bookings %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">Patient</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr id="row-{{ b.id }}">
+          <td>
+            {{ b.start_at.strftime('%H:%M') }} – {{ b.end_at.strftime('%H:%M') }}
+          </td>
+
+          {# `patient` back-ref is defined on Booking #}
+          <td>{{ b.patient.username }}</td>
+
+          <td>
+            {% if b.confirmed %}
+              <span class="badge bg-success">Treated</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+          </td>
+
+          <td class="text-center">
+            {% if not b.confirmed %}
+              <form method="post"
+                    action="{{ url_for('doctor.confirm_booking',
+                                       booking_id=b.id) }}"
+                    class="d-inline">
+                {# CSRF token must be a **named** field #}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        class="btn btn-sm btn-outline-success">
+                  <i class="fas fa-check-circle me-1"></i>
+                  Confirm&nbsp;Treated
+                </button>
+              </form>
+            {% else %}
+              <i class="fas fa-check text-success"></i>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info mb-0">
+    No bookings scheduled for today.
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/doctor.js') }}"></script>
+{% endblock %}
